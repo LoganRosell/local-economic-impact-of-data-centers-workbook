@@ -11,7 +11,7 @@ import seaborn as sns
 import os
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
-from haversine import haversine, Unit
+from haversine import haversine_vector, Unit
 
 load_dotenv()
 ```
@@ -52,13 +52,11 @@ lookup_df = lookup_df[lookup_df["county_id"] != lookup_df["county_id_2"]]
 ## Calculate Haversine Distance
 
 ```{python}
-lookup_df["distance_miles"] = lookup_df.apply(
-    lambda row: haversine(
-        (row["centroid_lat"], row["centroid_lon"]),
-        (row["centroid_lat_2"], row["centroid_lon_2"]),
-        unit = Unit.MILES
-    ),
-    axis = 1
+# vectorized: computes all pairwise distances at once (points must be in (lat, lon) order)
+lookup_df["distance_miles"] = haversine_vector(
+    lookup_df[["centroid_lat", "centroid_lon"]].to_numpy(),
+    lookup_df[["centroid_lat_2", "centroid_lon_2"]].to_numpy(),
+    unit = Unit.MILES
 )
 ```
 
