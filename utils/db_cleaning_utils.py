@@ -101,7 +101,8 @@ def spatial_fill(input_df, county_df, key_cols = None, include_cols = None,
             weight_sums = masked_weights.sum(axis=1)
             normalized_weights = masked_weights.div(weight_sums.replace(0, np.nan), axis=0)
             products = neighbor_vals * normalized_weights
-            neighbor_stat = products.sum(axis=1)
+            # min_count=1: if every neighbor is missing, return NaN instead of 0
+            neighbor_stat = products.sum(axis=1, min_count=1)
 
             if self_weight is not None and self_weight > 0:
                 own_vals = df[col]
