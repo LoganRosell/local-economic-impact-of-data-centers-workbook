@@ -46,7 +46,7 @@ def spatial_fill(input_df, county_df, key_cols = None, include_cols = None,
     assert "county_id" in input_df.columns, "Input df must have a column called 'county_id'"
     assert num_counties <= 10, "Number of counties must be 10 or less"
     assert fill_type in ["new_col", "fill_na"], "fill type must be either 'new_col' or 'fill_na'"
-    assert calc_type in ["weighted_avg", "avg", "median"], "fill type must be 'weighted_avg', 'avg', or 'median'"
+    assert calc_type in ["weighted_avg", "avg", "median"], "calc_type must be 'weighted_avg', 'avg', or 'median'"
 
     key_cols = key_cols or []
     index_cols = ["county_id", "year"] + key_cols
@@ -58,7 +58,7 @@ def spatial_fill(input_df, county_df, key_cols = None, include_cols = None,
     else:
         value_cols = include_cols
 
-    # Find county_df columns to use:
+    # Build the names of the neighbor ID and distance columns expected in county_df
     neighbor_id_cols = [f"nearest_county_{i}" for i in range(1, num_counties + 1)]
     neighbor_dist_cols = [f"nearest_county_{i}_distance" for i in range(1, num_counties + 1)]
     
