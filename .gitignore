@@ -24,7 +24,8 @@ Thumbs.db
 *.pdf
 
 # Specific folders
-shared_data/
+shared_data/*
+!shared_data/.gitkeep
 shared_data_test_sandbox/
 
 # Images
