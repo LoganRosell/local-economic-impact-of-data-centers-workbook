@@ -3,6 +3,19 @@ title: "Centroids Lookup Table Creation Script"
 format: html
 ---
 
+## Overview
+
+Builds a nearest-neighbor lookup table that gives each county its 10 closest counties by centroid distance.
+
+- **Input:** `us_counties` (county attributes and centroid lat/lon).
+- **Output:** `transformed.us_counties_spatial`, one row per county (3,067). It keeps all `us_counties` columns and adds:
+    - `nearest_county_1` … `nearest_county_10`: neighbor `county_id`s, closest first.
+    - `nearest_county_1_distance` … `nearest_county_10_distance`: haversine distance between centroids, in miles.
+- **Used by:** `cleaning_scripts/spatial_temporal_calculations/spatial_temporal_calculations.qmd`, which loads this table as `county_df` and passes it to `spatial_fill` / `spatial_then_yoy` in `utils/db_cleaning_utils.py`. Those functions use the neighbor IDs to look up neighboring counties' values and the distances to weight them (inverse distance).
+- **Rerunning:** the table is overwritten (`if_exists="replace"`). Because `spatial_fill` caps `num_counties` at 10, this table must keep at least 10 neighbors.
+
+**Method:** cross-join every county with every other county (~9.4M pairs), compute haversine distances, keep the 10 nearest per county, and pivot to wide format.
+
 ```{python}
 import pandas as pd
 from pathlib import Path
