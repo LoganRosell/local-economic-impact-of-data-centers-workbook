@@ -2,10 +2,16 @@
 
 pandas
 numpy
+pyarrow
 sqlalchemy
+psycopg2-binary
 duckdb
 haversine
 geopandas
+
+# Data download
+requests
+tqdm
 
 # Modeling, Machine Learning & Statistics
 scikit-learn
