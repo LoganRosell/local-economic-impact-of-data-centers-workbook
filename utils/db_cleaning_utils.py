@@ -150,7 +150,7 @@ def yoy_change(df, key_cols=None, include_cols=None):
     Parameters:
         - df: dataframe to do year-over-year calculations on
         - key_cols: columns (besides 'county_id' and 'year') that act as keys, e.g. ['naics_industry_code']; default: []
-        - include_cols: list of columns to do YoY on. If None, uses all numeric cols excluding key columns and 'year'.
+        - include_cols: list of columns to do YoY on. If None, uses all numeric cols excluding 'county_id', 'year', and key_cols.
     """
 
     key_cols = key_cols or []
@@ -159,7 +159,7 @@ def yoy_change(df, key_cols=None, include_cols=None):
     # choose value columns
     if include_cols is None:
         value_cols = df.select_dtypes(include="number").columns.tolist()
-        value_cols = [c for c in value_cols if c not in key_cols + ["year"]]
+        value_cols = [c for c in value_cols if c not in all_keys]
     else:
         value_cols = include_cols
 
@@ -194,7 +194,7 @@ def spatial_then_yoy(input_df,
     # If include_cols not provided, auto-select base columns
     if include_cols is None:
         base_cols = input_df.select_dtypes(include="number").columns.tolist()
-        base_cols = [c for c in base_cols if c not in key_cols + ["year"]]
+        base_cols = [c for c in base_cols if c not in ["county_id", "year"] + key_cols]
         # Optionally skip already-derived stuff here
         base_cols = [
             c for c in base_cols
