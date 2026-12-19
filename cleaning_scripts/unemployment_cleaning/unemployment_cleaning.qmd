@@ -174,6 +174,47 @@ df_final = db_cleaning_utils.child_to_parent_county(
     )
 ```
 
+## Impute Missing County-Years
+
+The source data has no 2005–2006 values for 7 Louisiana parishes affected by Hurricane Katrina
+(22051, 22071, 22075, 22087, 22089, 22095, 22103). Fill these gaps by linear interpolation between
+each county's surrounding years, so year-over-year changes always compare consecutive years.
+`employed` and `unemployed` are interpolated; `civilian_labor_force` and `unemployment_rate` are
+recomputed from them for the filled rows, so the source identities still hold.
+
+```{python}
+count_cols = ["civilian_labor_force", "employed", "unemployed"]
+
+# Full county x year grid (counties from this data, not the master list, so no all-NaN counties are added)
+grid = pd.MultiIndex.from_product(
+    [df_final["county_id"].unique(), range(2001, 2023)],
+    names=["county_id", "year"]
+).to_frame(index=False)
+
+df_final = grid.merge(df_final, on=["county_id", "year"], how="left")
+df_final = df_final.sort_values(["county_id", "year"]).reset_index(drop=True)
+imputed = df_final["civilian_labor_force"].isna()
+
+# Interpolate interior gaps only (no extrapolation past a county's first/last year)
+df_final[["employed", "unemployed"]] = (
+    df_final.groupby("county_id")[["employed", "unemployed"]]
+    .transform(lambda s: s.interpolate(method="linear", limit_area="inside"))
+    .round()
+)
+
+# Keep the source identities: labor force = employed + unemployed, rate = unemployed / labor force
+df_final.loc[imputed, "civilian_labor_force"] = (
+    df_final.loc[imputed, "employed"] + df_final.loc[imputed, "unemployed"]
+)
+df_final.loc[imputed, "unemployment_rate"] = (
+    df_final.loc[imputed, "unemployed"] / df_final.loc[imputed, "civilian_labor_force"] * 100
+).round(1)
+
+df_final[count_cols] = df_final[count_cols].astype(int)
+
+print(f"Imputed {imputed.sum()} county-years:", df_final.loc[imputed, ["county_id", "year"]].values.tolist())
+```
+
 # Export to database
 
 ```{python}
