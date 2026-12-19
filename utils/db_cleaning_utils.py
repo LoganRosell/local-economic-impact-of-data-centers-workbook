@@ -151,6 +151,8 @@ def yoy_change(df, key_cols=None, include_cols=None):
         - df: dataframe to do year-over-year calculations on
         - key_cols: columns (besides 'county_id' and 'year') that act as keys, e.g. ['naics_industry_code']; default: []
         - include_cols: list of columns to do YoY on. If None, uses all numeric cols excluding 'county_id', 'year', and key_cols.
+
+    If a year is missing between two rows, the change for the later row is NaN rather than a multi-year change.
     """
 
     key_cols = key_cols or []
@@ -168,6 +170,11 @@ def yoy_change(df, key_cols=None, include_cols=None):
     group_keys = ["county_id"] + key_cols
     grouped = df.groupby(group_keys, dropna=False)
 
+    # A one-year change needs the previous row to be exactly the previous year.
+    # False for each group's first row, for gaps (e.g. 2016 -> 2021), and for duplicate years.
+    prev_year = grouped["year"].shift(1)
+    consecutive = (df["year"] - prev_year) == 1
+
     for col in value_cols:
         change_col = f"{col}_yoy_change"
         df[change_col] = grouped[col].pct_change(fill_method=None)
@@ -175,6 +182,9 @@ def yoy_change(df, key_cols=None, include_cols=None):
         prev = grouped[col].shift(1)
 
         df.loc[prev==0, change_col] = 0
+
+        # No valid one-year change across a gap
+        df.loc[~consecutive, change_col] = np.nan
 
     return df
 
