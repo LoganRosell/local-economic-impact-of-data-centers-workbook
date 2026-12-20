@@ -5,7 +5,37 @@ DROP TABLE IF EXISTS county_population;
 drop table if exists county_gdp;
 DROP TABLE IF EXISTS data_centers;
 
+-- ===========================================================
+-- Check row counts across all db tables
+-- ===========================================================
+
+SELECT 'public.us_counties' AS table_name, COUNT(*) AS row_count FROM public.us_counties
+UNION ALL SELECT 'public.air_quality',              COUNT(*) FROM public.air_quality
+UNION ALL SELECT 'public.business_patterns',        COUNT(*) FROM public.business_patterns
+UNION ALL SELECT 'public.naics_code_look_up',       COUNT(*) FROM public.naics_code_look_up
+UNION ALL SELECT 'public.gdp',                      COUNT(*) FROM public.gdp
+UNION ALL SELECT 'public.personal_income',          COUNT(*) FROM public.personal_income
+UNION ALL SELECT 'public.population',               COUNT(*) FROM public.population
+UNION ALL SELECT 'public.res_construction_permits', COUNT(*) FROM public.res_construction_permits
+UNION ALL SELECT 'public.unemployment',             COUNT(*) FROM public.unemployment
+UNION ALL SELECT 'public.naics_518_establishments', COUNT(*) FROM public.naics_518_establishments
+UNION ALL SELECT 'transformed.us_counties_spatial',          COUNT(*) FROM transformed.us_counties_spatial
+UNION ALL SELECT 'transformed.air_quality',                  COUNT(*) FROM transformed.air_quality
+UNION ALL SELECT 'transformed.business_patterns',            COUNT(*) FROM transformed.business_patterns
+UNION ALL SELECT 'transformed.gdp',                          COUNT(*) FROM transformed.gdp
+UNION ALL SELECT 'transformed.personal_income',              COUNT(*) FROM transformed.personal_income
+UNION ALL SELECT 'transformed.res_construction_permits',     COUNT(*) FROM transformed.res_construction_permits
+UNION ALL SELECT 'transformed.unemployment',                 COUNT(*) FROM transformed.unemployment
+UNION ALL SELECT 'transformed.naics_518_establishments',     COUNT(*) FROM transformed.naics_518_establishments
+UNION ALL SELECT 'transformed.county_buffer_overlap_50mi',   COUNT(*) FROM transformed.county_buffer_overlap_50mi
+UNION ALL SELECT 'transformed.naics_518_nearby_estabs_50mi', COUNT(*) FROM transformed.naics_518_nearby_estabs_50mi;
+
+
+
+
+-- ===========================================================
 -- Check for duplicates in composite keys across all db tables
+-- ===========================================================
 
 --air_quality
 SELECT
