@@ -198,6 +198,22 @@ def spatial_then_yoy(input_df,
                      self_weight=0.0):
     """
     Apply spatial_fill, then yoy_change on the same set of value columns.
+
+    Parameters:
+        - input_df = dataframe to do calculations on (must have 'county_id' and 'year')
+        - county_df = the county dataframe with county id's and nearest counties (see spatial_fill)
+        - key_cols = columns other than 'county_id' and 'year' that act as keys (e.g. ['naics_industry_code'])
+        - include_cols = list of columns to process. If None, uses all numeric columns except
+          'county_id', 'year', key_cols, and already-derived columns (ending in '_yoy_change' or
+          containing '_spatial_')
+        - fill_type, calc_type, num_counties, self_weight = passed through to spatial_fill
+
+    The same include_cols are passed to both functions, so yoy_change runs on the original
+    columns only (not on the new spatial columns). With fill_type="fill_na", yoy_change runs
+    on the spatially filled values.
+
+    Returns:
+        - input_df with spatial columns (or filled values) and '{col}_yoy_change' columns added
     """
     key_cols = key_cols or []
 
@@ -219,7 +235,8 @@ def spatial_then_yoy(input_df,
         include_cols=include_cols,
         fill_type=fill_type,
         calc_type=calc_type,
-        num_counties=num_counties
+        num_counties=num_counties,
+        self_weight=self_weight
     )
 
     df_yoy = yoy_change(
