@@ -293,6 +293,9 @@ def impute_estabs_for_county(group):
     group = group.sort_values("year").copy()
     vals = group["estabs"]
 
+    # Flag whether this row was imputed (set before any early return)
+    group["estabs_was_imputed"] = vals.isna()
+
     # Interpolation for gaps
     vals_interp = vals.interpolate(method = "linear")
 
@@ -314,9 +317,6 @@ def impute_estabs_for_county(group):
     vals_interp = vals_interp.round()
 
     group["estabs_imputed"] = vals_interp
-
-    # Flag whether this row was imputed
-    group["estabs_was_imputed"] = group["estabs"].isna()
 
     return group
 
