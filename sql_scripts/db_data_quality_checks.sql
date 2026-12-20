@@ -30,8 +30,31 @@ UNION ALL SELECT 'transformed.naics_518_establishments',     COUNT(*) FROM trans
 UNION ALL SELECT 'transformed.county_buffer_overlap_50mi',   COUNT(*) FROM transformed.county_buffer_overlap_50mi
 UNION ALL SELECT 'transformed.naics_518_nearby_estabs_50mi', COUNT(*) FROM transformed.naics_518_nearby_estabs_50mi;
 
+-- ===========================================================
+-- Check all tables for null values
+-- ===========================================================
 
-
+SELECT 'public.us_counties'                       AS table_name, COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)) AS rows_with_null, SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) AS total_nulls FROM public.us_counties AS t
+UNION ALL SELECT 'public.air_quality',                      COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM public.air_quality AS t
+UNION ALL SELECT 'public.business_patterns',                COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM public.business_patterns AS t
+UNION ALL SELECT 'public.naics_code_look_up',               COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM public.naics_code_look_up AS t
+UNION ALL SELECT 'public.gdp',                              COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM public.gdp AS t
+UNION ALL SELECT 'public.personal_income',                  COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM public.personal_income AS t
+UNION ALL SELECT 'public.population',                       COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM public.population AS t
+UNION ALL SELECT 'public.res_construction_permits',         COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM public.res_construction_permits AS t
+UNION ALL SELECT 'public.unemployment',                     COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM public.unemployment AS t
+UNION ALL SELECT 'public.naics_518_establishments',         COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM public.naics_518_establishments AS t
+UNION ALL SELECT 'transformed.us_counties_spatial',         COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM transformed.us_counties_spatial AS t
+UNION ALL SELECT 'transformed.air_quality',                 COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM transformed.air_quality AS t
+UNION ALL SELECT 'transformed.business_patterns',           COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM transformed.business_patterns AS t
+UNION ALL SELECT 'transformed.gdp',                         COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM transformed.gdp AS t
+UNION ALL SELECT 'transformed.personal_income',             COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM transformed.personal_income AS t
+UNION ALL SELECT 'transformed.res_construction_permits',    COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM transformed.res_construction_permits AS t
+UNION ALL SELECT 'transformed.unemployment',                COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM transformed.unemployment AS t
+UNION ALL SELECT 'transformed.naics_518_establishments',    COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM transformed.naics_518_establishments AS t
+UNION ALL SELECT 'transformed.county_buffer_overlap_50mi',  COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM transformed.county_buffer_overlap_50mi AS t
+UNION ALL SELECT 'transformed.naics_518_nearby_estabs_50mi',COUNT(*) FILTER (WHERE NOT (t IS NOT NULL)), SUM(jsonb_array_length(jsonb_path_query_array(to_jsonb(t), '$.* ? (@ == null)'))) FROM transformed.naics_518_nearby_estabs_50mi AS t
+ORDER BY table_name;
 
 -- ===========================================================
 -- Check for duplicates in composite keys across all db tables
