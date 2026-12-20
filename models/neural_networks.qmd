@@ -189,26 +189,12 @@ final_df = final_df.drop(columns=[
 ```
 
 ```{python}
-# Drop yoy change features which don't change over time
-final_df = final_df.drop(columns=[
-    "centroid_lon_yoy_change",
-    "centroid_lat_yoy_change",
-    "land_area_sqmi_yoy_change",
-    "water_area_sqmi_yoy_change"
-])
-```
-
-```{python}
 # Drop columns which don't seem helpful
 final_df = final_df.drop(columns=[
     "water_area_sqmi",
     "land_area_sqmi_log",
     "pm25_pop_sd_log",
     "pm25_pop_daily_avg",
-    "centroid_lon_spatial_weighted_avg_5",
-    "centroid_lat_spatial_weighted_avg_5",
-    "land_area_sqmi_spatial_weighted_avg_5_log",
-    "water_area_sqmi_spatial_weighted_avg_5_log",
     "pm25_pop_sd_spatial_weighted_avg_5_log",
     "pm25_pop_daily_avg_yoy_change",
     "quantity_index_gdp_log",
@@ -253,14 +239,6 @@ cluster_df = cluster_df.drop(columns=[
     "pm25_med_daily_avg_yoy_change",
     "pm25_pop_daily_avg_yoy_change"])
 
-# Drop yoy change features which don't change over time
-cluster_df = cluster_df.drop(columns=[
-    "centroid_lon_yoy_change",
-    "centroid_lat_yoy_change",
-    "land_area_sqmi_yoy_change",
-    "water_area_sqmi_yoy_change"
-])
-
 # Drop redundant GDP features
 cluster_df = cluster_df.drop(columns=[
     "current_gdp_dollars_thousands",
@@ -272,9 +250,7 @@ cluster_df = cluster_df.drop(columns=[
 # Drop centroid data to encourage models to focus on economic factors rather than where a county is
 cluster_df = cluster_df.drop(columns=[
     "centroid_lon",
-    "centroid_lat",
-    "centroid_lon_spatial_weighted_avg_5",
-    "centroid_lat_spatial_weighted_avg_5"
+    "centroid_lat"
 ])
 
 cluster_summary_df = mlu.eda_summary(cluster_df, acceptable_skew = 2.0)

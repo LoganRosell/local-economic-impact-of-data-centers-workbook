@@ -176,15 +176,6 @@ final_df = final_df.drop(columns=[
 ```
 
 ```{python}
-# Drop yoy change features which don't change over time
-final_df = final_df.drop(columns=[
-    "centroid_lon_yoy_change",
-    "centroid_lat_yoy_change",
-    "land_area_sqmi_yoy_change"
-])
-```
-
-```{python}
 # Drop redundant GDP features
 final_df = final_df.drop(columns=[
     "current_gdp_dollars_thousands",
@@ -198,9 +189,7 @@ final_df = final_df.drop(columns=[
 # Drop centroid data to encourage models to focus on economic factors rather than where a county is
 final_df = final_df.drop(columns=[
     "centroid_lon",
-    "centroid_lat",
-    "centroid_lon_spatial_weighted_avg_5",
-    "centroid_lat_spatial_weighted_avg_5"
+    "centroid_lat"
 ])
 ```
 

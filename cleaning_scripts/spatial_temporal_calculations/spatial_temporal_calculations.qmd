@@ -41,7 +41,11 @@ dc_df = pd.read_sql_table("naics_518_establishments", engine)
 
 ```{python}
 # Do Spatial and year over year Calculations for most tables
-air_df = spatial_then_yoy(air_df, county_df)
+# air_quality also carries static county attributes (centroids, land/water area); only process the PM2.5 measures
+air_df = spatial_then_yoy(air_df, county_df, include_cols = [
+    "pm25_max_sd", "pm25_med_sd", "pm25_mean_sd", "pm25_pop_sd",
+    "pm25_max_daily_avg", "pm25_med_daily_avg", "pm25_mean_daily_avg", "pm25_pop_daily_avg"
+])
 gdp_df = spatial_then_yoy(gdp_df, county_df)
 inc_df = spatial_then_yoy(inc_df, county_df)
 emp_df = spatial_then_yoy(emp_df, county_df)
