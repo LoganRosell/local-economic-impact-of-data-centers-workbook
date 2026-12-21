@@ -64,12 +64,8 @@ perm_df = dbu.yoy_change(perm_df, include_cols = ["all_permits", "single_family_
 county_year_df = all_county_years(county_df, year_start = 2004, year_end = 2025)
 dc_df = county_year_df.merge(dc_df, on = ["county_id", "year"], how = "left")
 
-# Aggregate first
-dc_df = (
-    dc_df
-    .groupby(["county_id", "year"], as_index=False)
-    .agg({"estabs": "sum"})
-)
+# Keep only the needed columns
+dc_df = dc_df[["county_id", "year", "estabs"]]
 
 dc_df = spatial_then_yoy(dc_df, county_df, include_cols = ["estabs"], fill_type = "new_col", num_counties = 5) 
 
