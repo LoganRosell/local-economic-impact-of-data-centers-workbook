@@ -16,7 +16,7 @@ import importlib
 import utils.db_cleaning_utils as dbu
 importlib.reload(dbu)
 
-from utils.db_cleaning_utils import spatial_then_yoy, all_county_years, yoy_change
+from utils.db_cleaning_utils import spatial_then_yoy, spatial_fill, all_county_years, yoy_change
 
 load_dotenv()
 ```
@@ -67,7 +67,7 @@ dc_df = county_year_df.merge(dc_df, on = ["county_id", "year"], how = "left")
 # Keep only the needed columns
 dc_df = dc_df[["county_id", "year", "estabs"]]
 
-dc_df = spatial_then_yoy(dc_df, county_df, include_cols = ["estabs"], fill_type = "new_col", num_counties = 5) 
+dc_df = spatial_fill(dc_df, county_df, include_cols = ["estabs"], fill_type = "new_col", num_counties = 5)
 
 dc_df = dc_df.sort_values(["county_id", "year"]).reset_index(drop=True)
 g = dc_df.groupby("county_id", dropna = False) # Just the counties for shifting
@@ -93,8 +93,7 @@ dc_df = dc_df.drop(columns=[
     "estabs_lag1",
     "estabs_asinh_lag1", 
     "estabs_spatial_lag1",
-    "estabs_spatial_asinh_lag1",
-    "estabs_yoy_change"
+    "estabs_spatial_asinh_lag1"
 ])
 
 county_year_df = county_year_df[["county_id", "year", "land_area_sqmi", "water_area_sqmi"]]
