@@ -36,9 +36,7 @@ SQM_PER_SQMI = 2_589_988.110336
 ```{python}
 counties_df = pd.read_sql("""
     SELECT
-        county_id,
-        land_area_sqmi,
-        water_area_sqmi
+        county_id
     FROM us_counties
 """, engine)
 
@@ -75,16 +73,8 @@ counties_final["geometry"] = counties_final.geometry.make_valid()
 ```
 
 ```{python}
+# Polygons follow the shoreline, so this is roughly the county's land area
 counties_final["geom_area_sqmi"] = counties_final.geometry.area / SQM_PER_SQMI
-
-counties_final["total_area_sqmi"] = (
-    counties_final["land_area_sqmi"] +
-    counties_final["water_area_sqmi"]
-)
-
-counties_final["land_share"] = (
-    counties_final["land_area_sqmi"] / counties_final["total_area_sqmi"]
-)
 ```
 
 ```{python}
@@ -110,11 +100,10 @@ candidate_pairs = candidate_pairs[["target_county_id", "neighbor_county_id"]].dr
 
 ```{python}
 buffer_geom = buffers.rename(columns={"geometry": "buffer_geometry"})
-neighbor_geom = counties_final[["county_id", "geometry", "land_share", "geom_area_sqmi"]].rename(
+neighbor_geom = counties_final[["county_id", "geometry", "geom_area_sqmi"]].rename(
     columns={
         "county_id": "neighbor_county_id",
         "geometry": "neighbor_geometry",
-        "land_share": "neighbor_land_share",
         "geom_area_sqmi": "neighbor_geom_area_sqmi"
     }
 )
@@ -142,17 +131,14 @@ overlap = overlap[
 ].copy()
 
 overlap["overlap_area_sqmi"] = overlap.geometry.area / SQM_PER_SQMI
-overlap["effective_land_overlap_sqmi"] = (
-    overlap["overlap_area_sqmi"] * overlap["neighbor_land_share"]
-)
-
-overlap["neighbor_land_area_sqmi"] = overlap["neighbor_geom_area_sqmi"] * overlap["neighbor_land_share"]
+# Polygon areas are already land areas, so no land share adjustment is needed
+overlap["effective_land_overlap_sqmi"] = overlap["overlap_area_sqmi"]
+overlap["neighbor_land_area_sqmi"] = overlap["neighbor_geom_area_sqmi"]
 
 overlap_df = overlap[[
     "target_county_id",
     "neighbor_county_id",
     "neighbor_geom_area_sqmi",
-    "neighbor_land_share",
     "neighbor_land_area_sqmi",
     "overlap_area_sqmi",
     "effective_land_overlap_sqmi"
