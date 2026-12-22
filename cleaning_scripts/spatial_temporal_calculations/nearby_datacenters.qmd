@@ -55,6 +55,7 @@ dc_df = pd.read_sql("""
 counties_geo = gpd.read_file(geojson_path)
 
 # Fix for mismatch of old county code 
+# in 2015, Shannon County, SD was renamed Oglala Lakota County and its FIPS code changed from 46113 to 46102
 counties_geo["id"] = counties_geo["id"].replace({"46113": "46102"})
 
 counties_geo = counties_geo[["id", "geometry"]].copy()
