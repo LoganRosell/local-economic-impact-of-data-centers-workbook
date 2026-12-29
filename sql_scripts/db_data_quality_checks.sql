@@ -57,6 +57,82 @@ UNION ALL SELECT 'transformed.naics_518_nearby_estabs_50mi',COUNT(*) FILTER (WHE
 ORDER BY table_name;
 
 -- ===========================================================
+-- Independent city checks
+-- ===========================================================
+
+-- Coverage of each table: a full county x year grid has rows_vs_full_grid = 0
+SELECT 'public.us_counties' AS table_name, COUNT(DISTINCT county_id) AS counties, NULL::bigint AS min_year, NULL::bigint AS max_year, COUNT(*) AS row_count, COUNT(*) - COUNT(DISTINCT county_id) AS rows_vs_full_grid FROM public.us_counties
+UNION ALL SELECT 'public.air_quality',              COUNT(DISTINCT county_id), MIN(year), MAX(year), COUNT(*), COUNT(*) - COUNT(DISTINCT county_id) * (MAX(year) - MIN(year) + 1) FROM public.air_quality
+UNION ALL SELECT 'public.business_patterns',        COUNT(DISTINCT county_id), MIN(year), MAX(year), COUNT(*), COUNT(*) - COUNT(DISTINCT county_id) * (MAX(year) - MIN(year) + 1) * COUNT(DISTINCT naics_industry_code) FROM public.business_patterns
+UNION ALL SELECT 'public.gdp',                      COUNT(DISTINCT county_id), MIN(year), MAX(year), COUNT(*), COUNT(*) - COUNT(DISTINCT county_id) * (MAX(year) - MIN(year) + 1) FROM public.gdp
+UNION ALL SELECT 'public.personal_income',          COUNT(DISTINCT county_id), MIN(year), MAX(year), COUNT(*), COUNT(*) - COUNT(DISTINCT county_id) * (MAX(year) - MIN(year) + 1) FROM public.personal_income
+UNION ALL SELECT 'public.population',               COUNT(DISTINCT county_id), MIN(year), MAX(year), COUNT(*), COUNT(*) - COUNT(DISTINCT county_id) * (MAX(year) - MIN(year) + 1) FROM public.population
+UNION ALL SELECT 'public.res_construction_permits', COUNT(DISTINCT county_id), MIN(year), MAX(year), COUNT(*), COUNT(*) - COUNT(DISTINCT county_id) * (MAX(year) - MIN(year) + 1) FROM public.res_construction_permits
+UNION ALL SELECT 'public.unemployment',             COUNT(DISTINCT county_id), MIN(year), MAX(year), COUNT(*), COUNT(*) - COUNT(DISTINCT county_id) * (MAX(year) - MIN(year) + 1) FROM public.unemployment
+UNION ALL SELECT 'public.naics_518_establishments', COUNT(DISTINCT county_id), MIN(year), MAX(year), COUNT(*), COUNT(*) - COUNT(DISTINCT county_id) * (MAX(year) - MIN(year) + 1) FROM public.naics_518_establishments
+ORDER BY table_name;
+
+-- Rows per table for each independent city BEA reports separately from any county
+WITH standalone_cities (county_id, city_name) AS (
+    VALUES
+        ('24510', 'Baltimore city, MD'),
+        ('29510', 'St. Louis city, MO'),
+        ('32510', 'Carson City, NV'),
+        ('51510', 'Alexandria city, VA'),
+        ('51550', 'Chesapeake city, VA'),
+        ('51650', 'Hampton city, VA'),
+        ('51700', 'Newport News city, VA'),
+        ('51710', 'Norfolk city, VA'),
+        ('51740', 'Portsmouth city, VA'),
+        ('51760', 'Richmond city, VA'),
+        ('51770', 'Roanoke city, VA'),
+        ('51800', 'Suffolk city, VA'),
+        ('51810', 'Virginia Beach city, VA')
+)
+SELECT
+    s.county_id,
+    s.city_name,
+    (SELECT COUNT(*) FROM public.us_counties t              WHERE t.county_id = s.county_id) AS us_counties,
+    (SELECT COUNT(*) FROM public.air_quality t              WHERE t.county_id = s.county_id) AS air_quality,
+    (SELECT COUNT(*) FROM public.business_patterns t        WHERE t.county_id = s.county_id) AS business_patterns,
+    (SELECT COUNT(*) FROM public.gdp t                      WHERE t.county_id = s.county_id) AS gdp,
+    (SELECT COUNT(*) FROM public.personal_income t          WHERE t.county_id = s.county_id) AS personal_income,
+    (SELECT COUNT(*) FROM public.population t               WHERE t.county_id = s.county_id) AS population,
+    (SELECT COUNT(*) FROM public.res_construction_permits t WHERE t.county_id = s.county_id) AS res_construction_permits,
+    (SELECT COUNT(*) FROM public.unemployment t             WHERE t.county_id = s.county_id) AS unemployment,
+    (SELECT COUNT(*) FROM public.naics_518_establishments t WHERE t.county_id = s.county_id) AS naics_518_establishments
+FROM standalone_cities AS s
+ORDER BY s.county_id;
+
+-- Totals (all years) for each county that currently absorbs a standalone city, combined with that city.
+-- Splitting a city out of its parent should leave each group total unchanged.
+WITH city_groups (county_id, group_id) AS (
+    VALUES
+        ('24005', '24005'), ('24510', '24005'),
+        ('29189', '29189'), ('29510', '29189'),
+        ('32005', '32005'), ('32510', '32005'),
+        ('51013', '51013'), ('51510', '51013'),
+        ('51087', '51087'), ('51760', '51087'),
+        ('51095', '51095'), ('51650', '51095'), ('51700', '51095'), ('51710', '51095'), ('51740', '51095'),
+        ('51131', '51131'), ('51550', '51131'), ('51800', '51131'), ('51810', '51131'),
+        ('51161', '51161'), ('51770', '51161')
+)
+SELECT
+    g.group_id,
+    c.county_name AS group_parent_name,
+    (SELECT SUM(t.population)                           FROM public.population t               JOIN city_groups x USING (county_id) WHERE x.group_id = g.group_id) AS population,
+    (SELECT SUM(t.real_gdp_2017_dollars_thousands)      FROM public.gdp t                      JOIN city_groups x USING (county_id) WHERE x.group_id = g.group_id) AS real_gdp_2017_dollars_thousands,
+    (SELECT SUM(t.current_gdp_dollars_thousands)        FROM public.gdp t                      JOIN city_groups x USING (county_id) WHERE x.group_id = g.group_id) AS current_gdp_dollars_thousands,
+    (SELECT SUM(t.personal_income_thousands_of_dollars) FROM public.personal_income t          JOIN city_groups x USING (county_id) WHERE x.group_id = g.group_id) AS personal_income_thousands_of_dollars,
+    (SELECT SUM(t.civilian_labor_force)                 FROM public.unemployment t             JOIN city_groups x USING (county_id) WHERE x.group_id = g.group_id) AS civilian_labor_force,
+    (SELECT SUM(t.all_permits)                          FROM public.res_construction_permits t JOIN city_groups x USING (county_id) WHERE x.group_id = g.group_id) AS all_permits,
+    (SELECT SUM(t.tot_establishment_count)              FROM public.business_patterns t        JOIN city_groups x USING (county_id) WHERE x.group_id = g.group_id) AS tot_establishment_count,
+    (SELECT SUM(t.estabs)                               FROM public.naics_518_establishments t JOIN city_groups x USING (county_id) WHERE x.group_id = g.group_id) AS naics_518_estabs
+FROM (SELECT DISTINCT group_id FROM city_groups) AS g
+LEFT JOIN public.us_counties AS c ON c.county_id = g.group_id
+ORDER BY g.group_id;
+
+-- ===========================================================
 -- Check for duplicates in composite keys across all db tables
 -- ===========================================================
 
