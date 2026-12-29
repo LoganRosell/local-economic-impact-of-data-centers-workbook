@@ -52,9 +52,9 @@ df_final = df_raw.pivot(
 ### Drop Non-Counties
 
 ```{python}
-# Lousiana does not have "counties" they have "parishes"
-
-df_final = df_final[df_final['Area_Name'].str.contains('County|Parish|District of Columbia', na=False, case=False)].reset_index(drop=True)
+# Drop national and state totals (FIPS ending in 000); filtering by FIPS rather than name keeps independent cities
+fips = df_final["FIPS_Code"].astype(str).str.zfill(5)
+df_final = df_final[~fips.str.endswith("000")].reset_index(drop=True)
 ```
 
 ### Pad FIPS
@@ -80,6 +80,11 @@ df_final = df_final.rename(columns={
     "Unemployment_rate": "unemployment_rate",
     "Year": "year"
 })
+```
+
+```{python}
+# remove new fips county codes in CT (no data before 2022)
+df_final = db_cleaning_utils.remove_new_ct_fips_codes(df_final)
 ```
 
 ### Update column types
@@ -167,11 +172,18 @@ unemployment_means_year = df_final.groupby('year')[value_cols].mean()
 ## Update child counties to use parent
 
 ```{python}
+df_final = db_cleaning_utils.va_cities_to_parent_county(df_final)
 df_final = db_cleaning_utils.child_to_parent_county(
-    df_final, 
+    df_final,
     map_dict = db_cleaning_utils.RENAMED_COUNTY_CODES,
     cols_to_avg = ["unemployment_rate"]
     )
+
+# Recompute the rate where a VA city was folded in (a plain average of the two rates ignores their sizes)
+merged = df_final["county_id"].isin(set(db_cleaning_utils.VA_CITY_TO_PARENT.values()))
+df_final.loc[merged, "unemployment_rate"] = (
+    df_final.loc[merged, "unemployed"] / df_final.loc[merged, "civilian_labor_force"] * 100
+).round(1)
 ```
 
 ## Impute Missing County-Years
