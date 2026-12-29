@@ -92,8 +92,9 @@ H6:  Identifies a county or statistically equivalent entity that is coextensive 
 C7:  Identifies an incorporated place that is an independent of any county.
 
 ```{python}
-# Remove C7 observations, they are completely separate from counties
-df_raw = df_raw[df_raw["CLASSFP"]!="C7"]
+# Remove C7 observations (independent cities), except the ones BEA reports as their own county
+fips = df_raw["STATEFP"] + df_raw["COUNTYFP"]
+df_raw = df_raw[(df_raw["CLASSFP"] != "C7") | fips.isin(db_cleaning_utils.STANDALONE_CITIES)]
 ```
 
 ```{python}
