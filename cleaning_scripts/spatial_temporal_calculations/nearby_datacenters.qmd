@@ -11,6 +11,7 @@ import pandas as pd
 import geopandas as gpd
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
+import utils.db_cleaning_utils as dbu
 ```
 
 ```{python}
@@ -52,12 +53,16 @@ dc_df = pd.read_sql("""
 ```{python}
 counties_geo = gpd.read_file(geojson_path)
 
-# Fix for mismatch of old county code 
-# in 2015, Shannon County, SD was renamed Oglala Lakota County and its FIPS code changed from 46113 to 46102
-counties_geo["id"] = counties_geo["id"].replace({"46113": "46102"})
-
 counties_geo = counties_geo[["id", "geometry"]].copy()
 counties_geo = counties_geo.rename(columns = {"id": "county_id"})
+
+# Match the county codes used by the other tables: update renamed codes
+# (e.g. Shannon -> Oglala Lakota, SD) and fold VA cities into their parent county
+counties_geo["county_id"] = counties_geo["county_id"].replace(dbu.RENAMED_COUNTY_CODES)
+counties_geo = dbu.va_cities_to_parent_county(counties_geo)
+
+# Merge each parent's shapes into one geometry
+counties_geo = counties_geo.dissolve(by = "county_id", as_index = False)
 ```
 
 ```{python}
