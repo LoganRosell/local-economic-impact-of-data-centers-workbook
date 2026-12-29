@@ -147,7 +147,7 @@ for file_year in np.arange(2004,2026):
     df_raw = dbu.va_cities_to_parent_county(df_raw)
     df_raw = dbu.child_to_parent_county(
         df_raw, 
-        map_dict = {'24510': '24005', '29510': '29189', '32510': '32005'}
+        map_dict = dbu.RENAMED_COUNTY_CODES
         )
 
     list_of_df.append(df_raw)

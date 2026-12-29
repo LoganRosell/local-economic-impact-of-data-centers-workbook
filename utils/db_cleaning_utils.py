@@ -469,6 +469,9 @@ VA_CITY_TO_PARENT = {
     '51958': '51199'
 }
 
+# County FIPS codes that changed: Shannon -> Oglala Lakota, SD (2015); Dade -> Miami-Dade, FL (1997)
+RENAMED_COUNTY_CODES = {'46113': '46102', '12025': '12086'}
+
 def va_cities_to_parent_county(df):
     # convert fips codes for VA independent cities to their parent county_id
     df["county_id"] = df["county_id"].replace(VA_CITY_TO_PARENT)
