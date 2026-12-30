@@ -4,6 +4,7 @@
 DROP TABLE IF EXISTS county_population;
 drop table if exists county_gdp;
 DROP TABLE IF EXISTS data_centers;
+DROP TABLE IF EXISTS county_distances_lookup;
 
 -- ===========================================================
 -- Check row counts across all db tables
@@ -155,15 +156,6 @@ FROM business_patterns
 GROUP BY year, county_id, naics_industry_code
 HAVING COUNT(*) > 1;
 
---county_distances_lookup
-SELECT
-  county_id,
-  county_id_2,
-  COUNT(*) AS dup_count
-FROM county_distances_lookup
-GROUP BY county_id, county_id_2
-HAVING COUNT(*) > 1;
-
 --gdp
 SELECT
   year,
@@ -262,7 +254,6 @@ SELECT
     (SELECT COUNT(*) FROM us_counties) AS total_us_counties,
     (SELECT COUNT(DISTINCT county_id) FROM air_quality) AS air_quality_counties,
     (SELECT COUNT(DISTINCT county_id) FROM business_patterns) AS business_counties,
-    (SELECT COUNT(DISTINCT county_id) FROM county_distances_lookup) AS county_dist,
     (SELECT COUNT(DISTINCT county_id) FROM gdp) AS gdp_counties,
     (SELECT COUNT(DISTINCT county_id) FROM naics_518_establishments) AS naics_518_counties,
     (SELECT COUNT(DISTINCT county_id) FROM personal_income) AS income_counties,
@@ -289,8 +280,6 @@ WHERE county_id IN (
       SELECT DISTINCT CAST(county_id AS varchar) FROM air_quality
       INTERSECT 
       SELECT DISTINCT CAST(county_id AS varchar) FROM business_patterns
-      INTERSECT
-      SELECT DISTINCT CAST(county_id AS varchar) FROM county_distances_lookup
       INTERSECT
       SELECT DISTINCT CAST(county_id AS varchar) FROM population
       INTERSECT 
@@ -330,7 +319,6 @@ WITH county_presence AS (
         -- Check presence in each table (1 if exists, 0 if missing)
         CASE WHEN aq.county_id IS NOT NULL THEN 1 ELSE 0 END AS in_air_quality,
         CASE WHEN bp.county_id IS NOT NULL THEN 1 ELSE 0 END AS in_business_patterns,
-        CASE WHEN cdl.county_id IS NOT NULL THEN 1 ELSE 0 END AS in_county_dist,
         CASE WHEN p.county_id  IS NOT NULL THEN 1 ELSE 0 END AS in_population,
         CASE WHEN g.county_id  IS NOT NULL THEN 1 ELSE 0 END AS in_gdp,
         CASE WHEN pi.county_id IS NOT NULL THEN 1 ELSE 0 END AS in_personal_income,
@@ -341,8 +329,6 @@ WITH county_presence AS (
         ON CAST(c.county_id AS varchar) = aq.county_id
     LEFT JOIN (SELECT DISTINCT CAST(county_id AS varchar) AS county_id FROM business_patterns) bp 
         ON CAST(c.county_id AS varchar) = bp.county_id
-    LEFT JOIN (SELECT DISTINCT CAST(county_id AS varchar) AS county_id FROM county_distances_lookup) cdl 
-        ON CAST(c.county_id AS varchar) = cdl.county_id
     LEFT JOIN (SELECT DISTINCT CAST(county_id AS varchar) AS county_id FROM population) p 
         ON CAST(c.county_id AS varchar) = p.county_id
     LEFT JOIN (SELECT DISTINCT CAST(county_id AS varchar) AS county_id FROM gdp) g 
@@ -360,7 +346,6 @@ scored_presence AS (
         -- Sum the individual flags to get the total row score
         (in_air_quality + 
          in_business_patterns + 
-         in_county_dist +
          in_population + 
          in_gdp + 
          in_personal_income + 
@@ -419,18 +404,6 @@ SELECT DISTINCT
 FROM business_patterns
 WHERE county_id IN (
     SELECT DISTINCT CAST(county_id AS varchar) FROM business_patterns
-    EXCEPT
-    (
-      SELECT DISTINCT CAST(county_id AS varchar) FROM us_counties
-    )
-);
-
--- Check for county_ids which appear in county_distances_lookup but not in us_counties table
-SELECT DISTINCT 
-    county_id
-FROM county_distances_lookup
-WHERE county_id IN (
-    SELECT DISTINCT CAST(county_id AS varchar) FROM county_distances_lookup
     EXCEPT
     (
       SELECT DISTINCT CAST(county_id AS varchar) FROM us_counties
