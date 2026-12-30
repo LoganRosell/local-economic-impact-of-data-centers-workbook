@@ -22,6 +22,13 @@ While our final research report, findings, and interactive visual narratives are
 
 ---
 
+## Versions
+
+- **As submitted:** The [`submitted-2026-08-17`](https://github.com/LoganRosell/local-economic-impact-of-data-centers-workbook/tree/submitted-2026-08-17) tag is the workbook as submitted for the capstone on August 17, 2026. The results on the project website, poster, and research repository were produced from this version.
+- **Later updates:** Commits after that tag include repository clean-up for publication and later fixes to the data pipeline. Rebuilding the database and rerunning the models from `main` may therefore produce results that differ from those published.
+
+---
+
 ## Installation and Setup
 
 ### 1. Prerequisites
