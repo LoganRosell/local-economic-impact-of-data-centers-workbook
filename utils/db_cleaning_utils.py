@@ -520,13 +520,15 @@ def child_to_parent_county(df, map_dict, cols_to_sum = "All", cols_to_avg = None
     elif cols_to_avg is None:
         avg_cols = []
 
-    agg_dict = {}
-    for c in sum_cols:
-        agg_dict[c] = "sum"
-    for c in avg_cols:
-        agg_dict[c] = "mean"
+    groups = df.groupby(key_cols)
+    parts = []
+    if sum_cols:
+        # min_count=1: if every value in a group is missing, return NaN instead of 0
+        parts.append(groups[sum_cols].sum(min_count=1))
+    if avg_cols:
+        parts.append(groups[avg_cols].mean())
 
-    grouped = df.groupby(key_cols, as_index=False).agg(agg_dict)
+    grouped = pd.concat(parts, axis=1).reset_index()
 
     return grouped
 
