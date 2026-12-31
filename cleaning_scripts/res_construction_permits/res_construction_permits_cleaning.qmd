@@ -95,6 +95,12 @@ df_final.columns = df_final.columns.str.rstrip('_')
 ```
 
 ```{python}
+# The source leaves zero counts blank (only 2021 uses explicit 0s)
+permit_cols = [c for c in df_final.columns if c not in ("county_id", "year")]
+df_final[permit_cols] = df_final[permit_cols].fillna(0)
+```
+
+```{python}
 # convert VA independent cities to parent county and combine values
 df_final = db_cleaning_utils.va_cities_to_parent_county(df_final)
 df_final = df_final.groupby(["county_id", "year"], as_index=False).sum(min_count=1)
