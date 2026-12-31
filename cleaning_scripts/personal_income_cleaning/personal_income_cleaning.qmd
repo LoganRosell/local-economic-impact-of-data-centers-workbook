@@ -143,7 +143,7 @@ We will be attributing the combined measurments for the independent city and its
 
 df_final = dbu.va_cities_to_parent_county(df_final)
 # aggregate all values to be average for a given county in a given year
-df_final = df_final.groupby(by=["year", "county_id"], as_index=False).sum()
+df_final = df_final.groupby(by=["year", "county_id"], as_index=False).sum(min_count=1)
 ```
 
 ```{python}

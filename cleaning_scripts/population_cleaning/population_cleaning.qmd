@@ -74,7 +74,7 @@ df_raw.loc[df_raw["county_id"] == "46113", "county_id"] = "46102"
 ## Sum By Column
 
 ```{python}
-df_final = df_raw.groupby(['year', 'county_id'], as_index = False)['population'].sum()
+df_final = df_raw.groupby(['year', 'county_id'], as_index = False)['population'].sum(min_count=1)
 ```
 
 ```{python}

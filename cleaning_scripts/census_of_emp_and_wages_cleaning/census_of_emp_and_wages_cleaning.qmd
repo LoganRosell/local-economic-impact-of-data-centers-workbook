@@ -155,7 +155,7 @@ for file_year in np.arange(2004,2026):
 df_final = pd.concat(list_of_df, ignore_index=True)
 
 # aggregate all values to be average for a given county in a given year
-df_final = df_final.groupby(by=["year", "county_id"], as_index=False).sum()
+df_final = df_final.groupby(by=["year", "county_id"], as_index=False).sum(min_count=1)
 ```
 
 ## Impute Missingness

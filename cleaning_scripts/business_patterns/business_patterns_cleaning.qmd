@@ -226,7 +226,7 @@ def est_cols_to_numeric(df):
 
 def roll_up_va_cities_to_county(df):
     df = dbu.va_cities_to_parent_county(df)
-    df = df.groupby(["naics_industry_code", "county_id", "year"], as_index=False).sum()
+    df = df.groupby(["naics_industry_code", "county_id", "year"], as_index=False).sum(min_count=1)
     return df
 
 ```
