@@ -86,7 +86,15 @@ sql_tables = [
     ("transformed", "naics_518_nearby_estabs_50mi"),
 ]
 
-# Load data
+
+null_counts = []
 for schema, table in sql_tables:
     df = pd.read_sql_table(table, engine, schema=schema)
+    counts = df.isna().sum()
+    for col, n in counts[counts > 0].items():
+        null_counts.append({"table": f"{schema}.{table}", "column": col, "nulls": n, "rows": len(df)})
+
+null_report = pd.DataFrame(null_counts, columns=["table", "column", "nulls", "rows"])
+null_report
+
 ```
