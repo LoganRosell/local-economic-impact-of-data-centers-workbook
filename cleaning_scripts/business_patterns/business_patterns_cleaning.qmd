@@ -226,8 +226,13 @@ def est_cols_to_numeric(df):
 
 def roll_up_va_cities_to_county(df):
     df = dbu.va_cities_to_parent_county(df)
-    df = df.groupby(["naics_industry_code", "county_id", "year"], as_index=False).sum(min_count=1)
-    return df
+    keys = ["naics_industry_code", "county_id", "year"]
+    summed = df.groupby(keys).sum(min_count=1)
+    # A size class is N/A if it is N/A in any of the rows being combined
+    est_cols = [c for c in df.columns if c.startswith("est")]
+    any_na = df[est_cols].isna().groupby([df[k] for k in keys]).any()
+    summed[est_cols] = summed[est_cols].mask(any_na)
+    return summed.reset_index()
 
 ```
 
