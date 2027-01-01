@@ -221,6 +221,32 @@ def est_cols_to_numeric(df):
     return df
 ```
 
+Before 2017 the establishment size classes always add up exactly to `tot_establishment_count`, with 0 for empty classes (and the four 1000+ classes add up to `est>1000`). From 2017 on the source writes `N` instead of 0 and for suppressed counts, which we convert to N/A, so a missing class is filled only when the total fixes its value.
+
+```{python}
+# Fill missing size classes (2017+ "N") where the total fixes their value
+def fill_size_classes_from_total(df):
+    # Add up to tot_establishment_count
+    top_level_classes = ['est<5', 'est5_9', 'est10_19', 'est20_49', 'est50_99',
+                         'est100_249', 'est250_499', 'est500_999', 'est>1000']
+    # Split est>1000 (1,000+ employees) into finer classes; add up to est>1000
+    over_1000_parts = ['est1000_1500', 'est1500_2500', 'est2500_5000', 'est>5000']
+
+    for parts, total in [(top_level_classes, "tot_establishment_count"),
+                         (over_1000_parts, "est>1000")]:
+        missing = df[parts].isna()
+        gap = df[total] - df[parts].sum(axis=1)
+        # Known classes already add up to the total: the missing ones are 0
+        no_gap = gap == 0
+        df.loc[no_gap, parts] = df.loc[no_gap, parts].fillna(0)
+        # Only one class missing: it equals the gap
+        one_missing = missing.sum(axis=1) == 1
+        for c in parts:
+            rows = one_missing & missing[c]
+            df.loc[rows, c] = gap[rows]
+    return df
+```
+
 ```{python}
 # convert VA independent cities to parent county and combine values
 
@@ -265,7 +291,10 @@ for y in np.arange(1,23):
     df_raw = create_county_id_col(df_raw)
     df_raw = convert_N_to_NA(df_raw)
     df_raw = est_cols_to_numeric(df_raw)
+    df_raw = fill_size_classes_from_total(df_raw)
     df_raw = roll_up_va_cities_to_county(df_raw)
+    # Fill again: combined VA rows can have a new gap that fixes their values
+    df_raw = fill_size_classes_from_total(df_raw)
     df_raw = dbu.remove_rows_not_in_mainland_states(df_raw, "county_id")
     df_raw = dbu.child_to_parent_county(
         df_raw, 
