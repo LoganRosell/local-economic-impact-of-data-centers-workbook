@@ -98,3 +98,13 @@ null_report = pd.DataFrame(null_counts, columns=["table", "column", "nulls", "ro
 null_report
 
 ```
+
+
+```{python}
+with engine.connect() as conn:
+    for i in sql_tables:
+        tbl = f"{i[0]}.{i[1]}"
+        row_count_query = text(f"SELECT COUNT(*) FROM {tbl}")
+        result = conn.execute(row_count_query)
+        print(f"{tbl} {result.scalar()}")
+```
