@@ -102,6 +102,7 @@ null_report
 ### Known N/A Values
 
 - Broomfield County, CO (08014) has no 2001 values in `gdp` or `personal_income`. It was created in November 2001, so BEA reports `(NA)` for that year. We leave it as NaN instead of extrapolating backward from later years, so its 2002 `yoy_change` is NaN too. The models start in 2007, so these nulls never reach them.
+- Every `yoy_change` column in the `transformed` tables is NaN in each county's first year (2001), because there is no prior year to compare against. That is one null per county (3,080) in `air_quality`, `gdp`, `personal_income`, `res_construction_permits`, `unemployment` and `naics_518_establishments`. `business_patterns` has more yoy nulls because of its sparse rows.
 
 
 
