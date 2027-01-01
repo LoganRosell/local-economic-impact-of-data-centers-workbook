@@ -99,6 +99,11 @@ null_report
 
 ```
 
+### Known N/A Values
+
+- Broomfield County, CO (08014) has no 2001 values in `gdp` or `personal_income`. It was created in November 2001, so BEA reports `(NA)` for that year. We leave it as NaN instead of extrapolating backward from later years, so its 2002 `yoy_change` is NaN too. The models start in 2007, so these nulls never reach them.
+
+
 
 ```{python}
 with engine.connect() as conn:
